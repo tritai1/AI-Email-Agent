@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailAgent.AI – AI Email Assistant</title>
+    <meta name="description" content="Trợ lý email thông minh tích hợp AI, tự động phân loại và soạn thảo phản hồi email chuyên nghiệp.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-app:      #f1f5f9;
+            --bg-panel:    #ffffff;
+            --border:      #e2e8f0;
+            --text-primary:#0f172a;
+            --text-muted:  #64748b;
+            --text-faint:  #94a3b8;
+            --indigo:      #6366f1;
+            --indigo-dk:   #4f46e5;
+            --indigo-lt:   #eef2ff;
+            --emerald:     #10b981;
+            --red:         #ef4444;
+            --amber:       #f59e0b;
+            --blue:        #3b82f6;
+            --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+            --sh-sm: 0 1px 3px rgba(0,0,0,.06);
+            --sh-md: 0 4px 16px rgba(0,0,0,.08);
+            --sh-lg: 0 8px 32px rgba(0,0,0,.12);
+        }
+
+        body {
+            font-family:'Inter',sans-serif;
+            background:var(--bg-app);
+            color:var(--text-primary);
+            height:100vh;
+            display:flex;
+            flex-direction:column;
+            overflow:hidden;
+        }
+
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+        ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+        /* ── Header ── */
+        header {
+            background:var(--bg-panel);
+            border-bottom:1px solid var(--border);
+            height:58px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 20px;
+            gap:16px;
+            z-index:10;
+            box-shadow:var(--sh-sm);
+            flex-shrink:0;
+        }
+        .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+        .brand-icon{
+            width:34px;height:34px;
+            background:linear-gradient(135deg,var(--indigo),#8b5cf6);
+            border-radius:var(--r-md);
+            display:flex;align-items:center;justify-content:center;
+            color:#fff;font-size:15px;
+            box-shadow:0 2px 8px rgba(99,102,241,.3);
+        }
+        .brand-name{
+            font-weight:700;font-size:16px;
+            background:linear-gradient(135deg,var(--indigo),#8b5cf6);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        }
+
+        .rag-bar{flex:1;max-width:460px;position:relative;display:flex;align-items:center}
+        .rag-bar i{position:absolute;left:12px;color:var(--text-faint);font-size:12px;pointer-events:none}
+        .rag-bar input{
+            width:100%;background:var(--bg-app);border:1px solid var(--border);
+            border-radius:99px;padding:7px 88px 7px 34px;
+            font-size:12px;font-family:inherit;color:var(--text-primary);
+            transition:all .2s;outline:none;
+        }
+        .rag-bar input:focus{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+        .rag-bar input::placeholder{color:var(--text-faint)}
+        .rag-bar button{
+            position:absolute;right:4px;
+            background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));
+            color:#fff;border:none;border-radius:99px;
+            padding:5px 13px;font-size:11px;font-weight:600;
+            cursor:pointer;font-family:inherit;transition:opacity .2s;
+        }
+        .rag-bar button:hover{opacity:.88}
+
+        .acct-area{display:flex;align-items:center;gap:8px;flex-shrink:0}
+        .acct-wrap{position:relative}
+        .acct-wrap i.icon-l{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--indigo);font-size:11px;pointer-events:none}
+        #accountSelector{
+            appearance:none;background:var(--indigo-lt);border:1px solid #c7d2fe;
+            border-radius:var(--r-md);padding:6px 26px 6px 26px;
+            font-size:12px;font-weight:600;color:var(--indigo-dk);
+            cursor:pointer;font-family:inherit;outline:none;
+            min-width:170px;max-width:210px;transition:border-color .2s,box-shadow .2s;
+        }
+        #accountSelector:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+        .acct-wrap i.icon-r{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--indigo);font-size:9px;pointer-events:none}
+
+        .btn-connect{
+            background:linear-gradient(135deg,var(--emerald),#059669);
+            color:#fff;border:none;border-radius:var(--r-md);
+            padding:6px 13px;font-size:12px;font-weight:600;
+            cursor:pointer;font-family:inherit;
+            display:flex;align-items:center;gap:6px;
+            transition:opacity .2s,transform .1s;
+            box-shadow:0 2px 8px rgba(16,185,129,.25);
+            white-space:nowrap;
+        }
+        .btn-connect:hover{opacity:.88;transform:translateY(-1px)}
+        .status-dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+        /* ── Layout ── */
+        .layout{display:flex;flex:1;overflow:hidden}
+
+        /* ── Sidebar ── */
+        aside{
+            width:210px;flex-shrink:0;
+            background:var(--bg-panel);
+            border-right:1px solid var(--border);
+            display:flex;flex-direction:column;
+        }
+        .sb-body{flex:1;padding:14px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+        .btn-sync{
+            width:100%;background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));
+            color:#fff;border:none;border-radius:var(--r-md);
+            padding:9px;font-size:12px;font-weight:600;
+            cursor:pointer;font-family:inherit;
+            display:flex;align-items:center;justify-content:center;gap:7px;
+            transition:opacity .2s,transform .1s;
+            box-shadow:0 2px 8px rgba(99,102,241,.25);
+        }
+        .btn-sync:hover{opacity:.88;transform:translateY(-1px)}
+        .sb-title{font-size:9.5px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;padding:0 4px}
+        .sb-nav{display:flex;flex-direction:column;gap:2px}
+        .sb-item{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:7px 9px;border-radius:var(--r-sm);
+            font-size:12px;color:var(--text-muted);cursor:pointer;
+            transition:background .15s,color .15s;
+        }
+        .sb-item:hover{background:var(--bg-app);color:var(--text-primary)}
+        .sb-item.active{background:var(--indigo-lt);color:var(--indigo-dk);font-weight:600}
+        .sb-item-l{display:flex;align-items:center;gap:7px}
+        .sb-item i{width:13px;text-align:center;font-size:11px;color:var(--text-faint)}
+        .sb-item.active i{color:var(--indigo)}
+        .badge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;background:#e2e8f0;color:var(--text-muted)}
+        .badge.ind{background:#c7d2fe;color:var(--indigo-dk)}
+        .badge.red{background:#fee2e2;color:#b91c1c}
+        .prio-row{display:flex;align-items:center;justify-content:space-between;padding:4px 9px;font-size:11px;color:var(--text-muted)}
+        .prio-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px}
+        .sb-footer{padding:10px 14px;border-top:1px solid var(--border);font-size:10px;color:var(--text-faint);text-align:center;font-weight:500}
+
+        /* ── Email List ── */
+        main{
+            flex:1;background:var(--bg-panel);
+            display:flex;flex-direction:column;
+            border-right:1px solid var(--border);
+            overflow:hidden;min-width:0;
+        }
+        .list-header{
+            padding:10px 14px;border-bottom:1px solid var(--border);
+            background:#f8fafc;
+            display:flex;justify-content:space-between;align-items:center;
+            flex-shrink:0;
+        }
+        .list-header h2{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text-primary)}
+        .list-header h2 i{color:var(--indigo)}
+        .count-badge{font-size:10px;color:var(--text-muted);background:#fff;border:1px solid var(--border);padding:3px 9px;border-radius:var(--r-sm);font-weight:600;box-shadow:var(--sh-sm)}
+        #emailListContainer{flex:1;overflow-y:auto}
+
+        .email-item{
+            padding:12px 14px;border-bottom:1px solid var(--border);
+            border-left:3px solid transparent;
+            cursor:pointer;transition:background .12s;
+            position:relative;
+        }
+        .email-item:hover{background:#f8faff}
+        .email-item.active{background:#eef2ff;border-left-color:var(--indigo)}
+        .email-item-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px}
+        .email-sender{
+            font-size:12px;font-weight:600;color:var(--text-primary);
+            max-width:185px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+            transition:color .12s;
+        }
+        .email-item:hover .email-sender,.email-item.active .email-sender{color:var(--indigo)}
+        .email-tags{display:flex;gap:4px;flex-shrink:0}
+        .tag{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
+        .tag-urgent{background:#fee2e2;color:#b91c1c}
+        .tag-high{background:#fef3c7;color:#92400e}
+        .tag-medium{background:#dbeafe;color:#1e40af}
+        .tag-low{background:#f1f5f9;color:#475569}
+        .tag-unknown{background:#f1f5f9;color:#64748b}
+        .tag-work{background:#eef2ff;color:#4338ca}
+        .tag-personal{background:#fdf4ff;color:#7e22ce}
+        .tag-finance{background:#ecfdf5;color:#065f46}
+        .tag-spam{background:#fef2f2;color:#991b1b}
+        .tag-support{background:#fff7ed;color:#92400e}
+        .tag-update{background:#f0f9ff;color:#0369a1}
+        .email-subject{font-size:11px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+        .email-snippet{font-size:10.5px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+        /* ── Hover Reply Button ── */
+        .btn-reply-hover{
+            position:absolute;bottom:10px;right:12px;
+            display:flex;align-items:center;gap:5px;
+            background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));
+            color:#fff;border:none;border-radius:var(--r-md);
+            padding:4px 11px;font-size:10.5px;font-weight:700;
+            cursor:pointer;font-family:inherit;
+            opacity:0;pointer-events:none;
+            transform:translateY(4px);
+            transition:opacity .18s ease, transform .18s ease;
+            box-shadow:0 2px 10px rgba(99,102,241,.35);
+            z-index:2;
+        }
+        .email-item:hover .btn-reply-hover{
+            opacity:1;pointer-events:auto;
+            transform:translateY(0);
+        }
+        .email-item.active .btn-reply-hover{
+            background:linear-gradient(135deg,var(--emerald),#059669);
+            opacity:1;pointer-events:auto;
+            transform:translateY(0);
+        }
+
+        /* ── Detail + AI Right Panel ── */
+        .right-panel{
+            width:420px;flex-shrink:0;
+            display:flex;flex-direction:column;
+            background:#f8fafc;
+            overflow:hidden;
+            position:relative;
+        }
+
+        /* Empty state */
+        .right-empty{
+            flex:1;display:flex;flex-direction:column;
+            align-items:center;justify-content:center;
+            gap:12px;text-align:center;padding:24px;
+            color:var(--text-faint);
+        }
+        .right-empty i{font-size:44px;color:#c7d2fe}
+        .right-empty strong{display:block;font-size:13px;color:var(--text-muted);margin-bottom:2px}
+        .right-empty p{font-size:11.5px;max-width:220px;line-height:1.7}
+
+        /* ── Email Detail (upper) ── */
+        .detail-upper{
+            display:flex;flex-direction:column;
+            border-bottom:2px solid var(--border);
+            background:var(--bg-panel);
+            overflow:hidden;
+            /* height is dynamic: flex-basis controlled by JS or CSS */
+            flex: 0 0 auto;
+        }
+        .detail-header{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:10px 14px;border-bottom:1px solid var(--border);
+            background:#f8fafc;flex-shrink:0;
+        }
+        .detail-header h3{font-size:12px;font-weight:700;color:var(--text-primary)}
+        .detail-hdr-actions{display:flex;gap:6px}
+        .btn-icon{
+            width:30px;height:30px;border:1px solid var(--border);
+            background:#fff;border-radius:var(--r-sm);
+            display:flex;align-items:center;justify-content:center;
+            cursor:pointer;font-size:12px;color:var(--text-muted);
+            transition:background .15s,color .15s,border-color .15s;
+        }
+        .btn-icon:hover{background:var(--bg-app);border-color:#cbd5e1;color:var(--text-primary)}
+        .btn-icon.danger:hover{background:#fee2e2;border-color:#fca5a5;color:var(--red)}
+
+        .detail-content{
+            padding:16px;overflow-y:auto;
+            flex:1;
+            max-height:320px;
+        }
+        .detail-subject{
+            font-size:15px;font-weight:700;color:var(--text-primary);
+            line-height:1.4;margin-bottom:10px;
+        }
+        .detail-meta{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+        .detail-sender-row{display:flex;align-items:center;gap:8px}
+        .sender-avatar{
+            width:30px;height:30px;border-radius:50%;
+            background:linear-gradient(135deg,var(--indigo),#8b5cf6);
+            display:flex;align-items:center;justify-content:center;
+            color:#fff;font-weight:700;font-size:13px;flex-shrink:0;
+        }
+        .sender-info{display:flex;flex-direction:column}
+        .sender-name{font-size:12px;font-weight:600;color:var(--text-primary)}
+        .sender-email{font-size:10.5px;color:var(--text-faint)}
+        .detail-time-row{
+            display:flex;align-items:center;gap:8px;padding-left:38px;
+        }
+        .detail-time{font-size:11px;color:var(--text-faint)}
+        .prio-badge{
+            font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px;
+            text-transform:uppercase;letter-spacing:.05em;
+        }
+        .prio-urgent{background:#fee2e2;color:#b91c1c}
+        .prio-high{background:#fef3c7;color:#92400e}
+        .prio-medium{background:#dbeafe;color:#1e40af}
+        .prio-low{background:#f1f5f9;color:#475569}
+        .prio-unknown{background:#f1f5f9;color:#64748b}
+
+        .detail-divider{height:1px;background:var(--border);margin-bottom:14px}
+        .detail-body{
+            font-size:12.5px;color:var(--text-primary);
+            line-height:1.8;white-space:pre-wrap;word-break:break-word;
+        }
+
+        /* ── AI Assistant (lower) ── */
+        .ai-lower{
+            display:flex;flex-direction:column;
+            flex:1;
+            overflow:hidden;
+            background:#f8fafc;
+        }
+        .ai-header{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:9px 14px;border-bottom:1px solid var(--border);
+            background:var(--bg-panel);flex-shrink:0;
+        }
+        .ai-header-left{display:flex;align-items:center;gap:7px}
+        .ai-dot{width:7px;height:7px;border-radius:50%;background:var(--indigo)}
+        .ai-header-left h3{font-size:12px;font-weight:700}
+        .btn-regen{
+            display:flex;align-items:center;gap:6px;
+            padding:5px 11px;border:1px solid var(--border);
+            background:#fff;border-radius:var(--r-sm);
+            font-size:11px;font-weight:600;cursor:pointer;
+            font-family:inherit;color:var(--text-muted);
+            transition:all .15s;
+        }
+        .btn-regen:hover{background:var(--indigo-lt);border-color:#c7d2fe;color:var(--indigo-dk)}
+        .rag-counter{font-size:10px;font-weight:700;color:var(--text-faint);background:var(--bg-app);padding:2px 7px;border-radius:var(--r-sm)}
+
+        .ai-body{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+
+        /* AI waiting state */
+        .ai-wait{
+            display:flex;flex-direction:column;align-items:center;justify-content:center;
+            gap:8px;text-align:center;height:100%;color:var(--text-faint);
+        }
+        .ai-wait i{font-size:28px;color:#c7d2fe}
+        .ai-wait p{font-size:11px;max-width:180px;line-height:1.6}
+
+        .ai-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .ai-meta-cell{background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;box-shadow:var(--sh-sm)}
+        .ai-meta-lbl{font-size:9.5px;color:var(--text-faint);font-weight:500;margin-bottom:3px}
+        .ai-meta-val{font-size:11px;font-weight:700;display:inline-block;padding:2px 7px;border-radius:4px;background:var(--indigo-lt);color:var(--indigo-dk)}
+        .ai-meta-val.red{background:#fee2e2;color:#b91c1c}
+        .ai-meta-val.amber{background:#fef3c7;color:#92400e}
+        .ai-meta-val.blue{background:#dbeafe;color:#1d4ed8}
+        .ai-meta-val.gray{background:#f1f5f9;color:#475569}
+
+        .thought-box{background:#1e293b;border-radius:var(--r-md);padding:10px 12px}
+        .thought-title{font-size:10px;font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:5px;margin-bottom:5px}
+        #aiThoughtPlan{font-size:10.5px;color:#94a3b8;line-height:1.7;font-style:italic}
+
+        .draft-lbl{font-size:9.5px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px}
+        .draft-box{background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:10px;box-shadow:var(--sh-sm)}
+        #aiDraftTextarea{
+            width:100%;font-size:11.5px;color:var(--text-primary);
+            line-height:1.7;resize:none;border:none;outline:none;
+            background:transparent;font-family:inherit;
+        }
+        .draft-actions{display:flex;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+        .btn-action{
+            flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+            padding:7px;border:1px solid var(--border);border-radius:var(--r-sm);
+            font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;
+            transition:all .15s;background:#fff;color:var(--text-muted);
+        }
+        .btn-action:hover{background:var(--bg-app);color:var(--text-primary);border-color:#cbd5e1}
+        .btn-action.send{
+            background:linear-gradient(135deg,var(--emerald),#059669);
+            color:#fff;border-color:transparent;
+            box-shadow:0 2px 8px rgba(16,185,129,.25);
+        }
+        .btn-action.send:hover{opacity:.88}
+        .btn-action:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+
+        /* Feedback row */
+        .feedback-footer{padding:8px 12px;background:#fff;border-top:1px solid var(--border);flex-shrink:0}
+        .feedback-row{
+            display:flex;align-items:center;gap:7px;
+            background:var(--bg-app);border:1px solid var(--border);
+            border-radius:var(--r-md);padding:5px 5px 5px 11px;
+            transition:border-color .2s,background .2s;
+        }
+        .feedback-row:focus-within{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+        #userFeedbackInput{
+            flex:1;background:transparent;border:none;outline:none;
+            font-size:11.5px;font-family:inherit;color:var(--text-primary);
+        }
+        #userFeedbackInput::placeholder{color:var(--text-faint)}
+        #btnSubmitFeedback{
+            background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));
+            color:#fff;border:none;border-radius:var(--r-sm);
+            width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+            cursor:pointer;transition:opacity .2s;flex-shrink:0;
+        }
+        #btnSubmitFeedback:hover{opacity:.85}
+        #btnSubmitFeedback:disabled{opacity:.35;cursor:not-allowed}
+
+        /* Loading overlay */
+        #aiLoadingOverlay{
+            position:absolute;inset:0;
+            background:rgba(15,23,42,.42);backdrop-filter:blur(3px);
+            display:flex;flex-direction:column;align-items:center;justify-content:center;
+            z-index:20;
+        }
+        #aiLoadingOverlay.hidden{display:none}
+        .loading-card{
+            background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.08);
+            border-radius:var(--r-lg);padding:22px 30px;
+            display:flex;flex-direction:column;align-items:center;gap:11px;
+            box-shadow:var(--sh-lg);
+        }
+        .loading-card i{font-size:26px;color:#818cf8}
+        .loading-card p{font-size:11.5px;font-weight:600;color:#94a3b8;letter-spacing:.03em}
+
+        /* Placeholder / state */
+        .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:36px 14px;color:var(--text-faint);text-align:center}
+        .placeholder i{font-size:26px;color:#cbd5e1}
+        .placeholder p{font-size:11px;max-width:220px;line-height:1.6}
+        .hidden{display:none!important}
+
+        /* Toast */
+        #toastContainer{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:7px;z-index:9999}
+        .toast{
+            background:#1e293b;color:#fff;padding:10px 16px;
+            border-radius:var(--r-md);font-size:12px;font-weight:500;
+            box-shadow:var(--sh-lg);display:flex;align-items:center;gap:9px;
+            animation:slidein .22s ease;
+        }
+        .toast.success{border-left:3px solid var(--emerald)}
+        .toast.error{border-left:3px solid var(--red)}
+        .toast.info{border-left:3px solid var(--indigo)}
+        @keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+    </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-robot"></i></div>
+        <span class="brand-name">MailAgent.AI</span>
+    </div>
+
+    <div class="rag-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="ragQueryInput" placeholder='Tìm kiếm thông minh... (VD: "báo giá tháng này")'>
+        <button onclick="triggerRAGSearch()">Hỏi AI</button>
+    </div>
+
+    <div class="acct-area">
+        <div class="acct-wrap">
+            <i class="fa-solid fa-envelope-circle-check icon-l"></i>
+            <select id="accountSelector" onchange="onAccountChange()">
+                <option value="">— Chưa có tài khoản —</option>
+            </select>
+            <i class="fa-solid fa-chevron-down icon-r"></i>
+        </div>
+        <button class="btn-connect" onclick="connectGmail()">
+            <i class="fa-brands fa-google"></i> Kết nối Gmail
+        </button>
+        <div class="status-dot" id="statusDot" style="display:none" title="Đã kết nối"></div>
+    </div>
+</header>
+
+<!-- ═══ LAYOUT ═══ -->
+<div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside>
+        <div class="sb-body">
+            <button class="btn-sync" onclick="syncEmails()">
+                <i class="fa-solid fa-arrows-rotate"></i> Đồng bộ Gmail
+            </button>
+            <div>
+                <p class="sb-title">Danh mục (AI phân loại)</p>
+                <nav class="sb-nav">
+                    <div class="sb-item active">
+                        <div class="sb-item-l"><i class="fa-solid fa-briefcase"></i>Work</div>
+                        <span class="badge ind" id="bWork">0</span>
+                    </div>
+                    <div class="sb-item">
+                        <div class="sb-item-l"><i class="fa-solid fa-user"></i>Personal</div>
+                        <span class="badge" id="bPersonal">0</span>
+                    </div>
+                    <div class="sb-item">
+                        <div class="sb-item-l"><i class="fa-solid fa-money-bill"></i>Finance</div>
+                        <span class="badge" id="bFinance">0</span>
+                    </div>
+                    <div class="sb-item">
+                        <div class="sb-item-l"><i class="fa-solid fa-bell"></i>Updates</div>
+                        <span class="badge" id="bUpdate">0</span>
+                    </div>
+                    <div class="sb-item">
+                        <div class="sb-item-l"><i class="fa-solid fa-headset"></i>Support</div>
+                        <span class="badge" id="bSupport">0</span>
+                    </div>
+                    <div class="sb-item">
+                        <div class="sb-item-l"><i class="fa-solid fa-triangle-exclamation"></i>Spam</div>
+                        <span class="badge red" id="bSpam">0</span>
+                    </div>
+                </nav>
+            </div>
+            <div>
+                <p class="sb-title">Độ khẩn cấp</p>
+                <div class="prio-row"><span><span class="prio-dot" style="background:#ef4444"></span>Urgent</span><span id="bUrgent" style="font-size:11px;font-weight:700;color:#475569">0</span></div>
+                <div class="prio-row"><span><span class="prio-dot" style="background:#f59e0b"></span>High</span><span id="bHigh" style="font-size:11px;font-weight:700;color:#475569">0</span></div>
+                <div class="prio-row"><span><span class="prio-dot" style="background:#3b82f6"></span>Medium</span><span id="bMedium" style="font-size:11px;font-weight:700;color:#475569">0</span></div>
+                <div class="prio-row"><span><span class="prio-dot" style="background:#94a3b8"></span>Low</span><span id="bLow" style="font-size:11px;font-weight:700;color:#475569">0</span></div>
+            </div>
+        </div>
+        <div class="sb-footer">Powered by Gemini 2.5 Flash &amp; LangGraph</div>
+    </aside>
+
+    <!-- ── Email List ── -->
+    <main>
+        <div class="list-header">
+            <h2><i class="fa-solid fa-inbox"></i>Hộp thư đến</h2>
+            <span class="count-badge" id="emailCountBadge">0 thư</span>
+        </div>
+        <div id="emailListContainer">
+            <div class="placeholder">
+                <i class="fa-solid fa-envelope-open"></i>
+                <p>Hãy kết nối Gmail và đồng bộ để xem danh sách thư.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ── Right Panel: Detail + AI ── -->
+    <div class="right-panel" id="rightPanel">
+
+        <!-- Empty state -->
+        <div class="right-empty" id="rightEmpty">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <p><strong>Chưa chọn email nào</strong>Hãy click vào một email để xem chi tiết và nhận thư phản hồi từ AI.</p>
+        </div>
+
+        <!-- Detail upper + AI lower (hidden until email selected) -->
+        <div id="rightContent" class="hidden" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+
+            <!-- ── Email Detail ── -->
+            <div class="detail-upper">
+                <div class="detail-header">
+                    <h3><i class="fa-solid fa-envelope-open-text" style="color:var(--indigo);margin-right:6px"></i>Chi tiết email</h3>
+                    <div class="detail-hdr-actions">
+                        <button class="btn-icon" title="Lưu trữ" onclick="showToast('Tính năng lưu trữ đang phát triển.','info')">
+                            <i class="fa-solid fa-box-archive"></i>
+                        </button>
+                        <button class="btn-icon danger" title="Xóa email" onclick="showToast('Tính năng xóa đang phát triển.','info')">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-subject" id="detailSubject">—</div>
+                    <div class="detail-meta">
+                        <div class="detail-sender-row">
+                            <div class="sender-avatar" id="senderAvatar">?</div>
+                            <div class="sender-info">
+                                <span class="sender-name" id="senderName">—</span>
+                                <span class="sender-email" id="senderEmailAddr">—</span>
+                            </div>
+                        </div>
+                        <div class="detail-time-row">
+                            <span class="detail-time" id="detailTime">—</span>
+                            <span class="prio-badge" id="detailPrioBadge">—</span>
+                        </div>
+                    </div>
+                    <div class="detail-divider"></div>
+                    <div class="detail-body" id="detailBody">—</div>
+                </div>
+            </div>
+
+            <!-- ── AI Assistant ── -->
+            <div class="ai-lower">
+                <div class="ai-header">
+                    <div class="ai-header-left">
+                        <div class="ai-dot"></div>
+                        <h3>AI Assistant</h3>
+                        <span class="rag-counter" id="docsCounter">RAG: 0</span>
+                    </div>
+                    <button class="btn-regen" id="btnRegen" onclick="runAIOnCurrentEmail()">
+                        <i class="fa-solid fa-rotate-right"></i> Tạo lại
+                    </button>
+                </div>
+
+                <div class="ai-body">
+                    <!-- Wait / Error state -->
+                    <div id="aiWaitState" class="ai-wait">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <p>Nhấn nút <strong style="color:var(--indigo)">Tạo phản hồi</strong> trên email<br>để AI soạn thư phản hồi.</p>
+                    </div>
+
+                    <!-- AI Result -->
+                    <div id="aiResultArea" class="hidden">
+                        <div class="ai-meta-row" style="margin-bottom:10px">
+                            <div class="ai-meta-cell">
+                                <div class="ai-meta-lbl">Danh mục AI chấm</div>
+                                <span class="ai-meta-val" id="aiCategory">—</span>
+                            </div>
+                            <div class="ai-meta-cell">
+                                <div class="ai-meta-lbl">Độ ưu tiên AI đặt</div>
+                                <span class="ai-meta-val gray" id="aiPriority">—</span>
+                            </div>
+                        </div>
+
+                        <div class="thought-box" style="margin-bottom:10px">
+                            <div class="thought-title"><i class="fa-solid fa-brain"></i>Hành trình tư duy</div>
+                            <p id="aiThoughtPlan">—</p>
+                        </div>
+
+                        <div>
+                            <span class="draft-lbl">Bản thảo phản hồi tự động:</span>
+                            <div class="draft-box">
+                                <textarea id="aiDraftTextarea" rows="7"
+                                    placeholder="Thư nháp sẽ xuất hiện ở đây..."></textarea>
+                                <div class="draft-actions">
+                                    <button class="btn-action" id="btnCopy" onclick="copyDraft()" disabled>
+                                        <i class="fa-regular fa-copy"></i> Sao chép
+                                    </button>
+                                    <button class="btn-action send" id="btnSend" onclick="sendReply()" disabled>
+                                        <i class="fa-solid fa-paper-plane"></i> Gửi Thư
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback-footer">
+                    <div class="feedback-row">
+                        <input type="text" id="userFeedbackInput"
+                            placeholder='Yêu cầu AI sửa... (VD: "Viết trang trọng hơn")' disabled>
+                        <button id="btnSubmitFeedback" onclick="submitFeedback()" disabled title="Gửi yêu cầu">
+                            <i class="fa-solid fa-paper-plane" style="font-size:11px"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /#rightContent -->
+
+        <!-- Loading overlay -->
+        <div id="aiLoadingOverlay" class="hidden">
+            <div class="loading-card">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p id="loadingText">Graph Agent đang xử lý...</p>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.layout -->
+
+<div id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+const BASE_URL = "http://localhost:8000";
+
+let currentAccountId = null;
+let selectedEmailId   = null;
+let activeEmailEl     = null;
+
+// ═══════════════════════════════
+//  BOOT
+// ═══════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+    loadAccounts();
+    window.addEventListener('message', (e) => {
+        if (e.data?.type === 'gmail_auth_success') {
+            showToast(`✅ Kết nối thành công: ${e.data.email}`, 'success');
+            loadAccounts(e.data.email);
+        } else if (e.data === 'gmail_auth_error') {
+            showToast('❌ Đăng nhập thất bại. Vui lòng thử lại.', 'error');
+        }
+    });
+});
+
+// ═══════════════════════════════
+//  ACCOUNTS
+// ═══════════════════════════════
+function loadAccounts(selectEmail = null) {
+    axios.get(`${BASE_URL}/accounts`).then(res => {
+        const accounts = res.data;
+        const sel = document.getElementById('accountSelector');
+        sel.innerHTML = '';
+        if (!accounts.length) {
+            sel.innerHTML = '<option value="">— Chưa có tài khoản —</option>';
+            currentAccountId = null;
+            document.getElementById('statusDot').style.display = 'none';
+            return;
+        }
+        accounts.forEach(acc => {
+            const o = document.createElement('option');
+            o.value = acc.id;
+            o.textContent = acc.gmail_address;
+            sel.appendChild(o);
+        });
+        if (selectEmail) {
+            const found = accounts.find(a => a.gmail_address === selectEmail);
+            if (found) sel.value = found.id;
+        } else if (currentAccountId) {
+            if (accounts.find(a => a.id == currentAccountId)) sel.value = currentAccountId;
+        }
+        currentAccountId = parseInt(sel.value) || accounts[0].id;
+        document.getElementById('statusDot').style.display = 'block';
+        loadEmails();
+    }).catch(() => {});
+}
+
+function onAccountChange() {
+    const v = document.getElementById('accountSelector').value;
+    if (!v) return;
+    currentAccountId = parseInt(v);
+    resetRight();
+    loadEmails();
+    showToast(`Đã chuyển sang tài khoản ID ${currentAccountId}`, 'info');
+}
+
+function connectGmail() {
+    axios.get(`${BASE_URL}/auth/login`).then(res => {
+        const popup = window.open(res.data.login_url, 'GmailAuth',
+            'width=520,height=640,left=200,top=100,resizable=yes,scrollbars=yes');
+        if (!popup || popup.closed)
+            showToast('⚠️ Trình duyệt chặn popup. Hãy cho phép popup từ trang này.', 'error');
+    }).catch(() => showToast('❌ Không thể kết nối tới server backend.', 'error'));
+}
+
+// ═══════════════════════════════
+//  EMAIL LIST
+// ═══════════════════════════════
+function loadEmails() {
+    if (!currentAccountId) { showListMsg('Hãy kết nối tài khoản Gmail để bắt đầu.'); return; }
+    const container = document.getElementById('emailListContainer');
+    container.innerHTML = `<div class="placeholder"><i class="fa-solid fa-circle-notch fa-spin" style="color:var(--indigo)"></i><p>Đang tải thư...</p></div>`;
+
+    axios.get(`${BASE_URL}/emails/${currentAccountId}`).then(res => {
+        const emails = res.data;
+        document.getElementById('emailCountBadge').textContent = `${emails.length} thư`;
+        if (!emails.length) {
+            container.innerHTML = `<div class="placeholder"><i class="fa-solid fa-folder-open"></i><p>Hộp thư trống. Nhấn "Đồng bộ Gmail" để tải thư về.</p></div>`;
+            return;
+        }
+        const counts = { work:0,personal:0,finance:0,update:0,support:0,spam:0,urgent:0,high:0,medium:0,low:0 };
+        container.innerHTML = '';
+        emails.forEach(email => {
+            const cate = (email.category||'unknown').toLowerCase();
+            const prio = (email.priority||'unknown').toLowerCase();
+            if (counts[cate]!==undefined) counts[cate]++;
+            if (counts[prio]!==undefined) counts[prio]++;
+
+            const borderColor = prio==='urgent'?'#ef4444':prio==='high'?'#f59e0b':'transparent';
+            const div = document.createElement('div');
+            div.className = 'email-item';
+            div.style.borderLeftColor = borderColor;
+            div.dataset.emailId = email.id;
+            div.innerHTML = `
+                <div class="email-item-top">
+                    <span class="email-sender">${esc(email.sender||'(Không rõ)')}</span>
+                    <div class="email-tags">${makeTag(prio,'prio')}${makeTag(cate,'cat')}</div>
+                </div>
+                <div class="email-subject">${esc(email.subject||'(Không có tiêu đề)')}</div>
+                <div class="email-snippet" style="padding-bottom:4px">${esc(email.snippet||'')}</div>
+                <button class="btn-reply-hover" data-email-id="${email.id}">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="font-size:9px"></i> Tạo phản hồi
+                </button>
+            `;
+            // Click vào email item → chỉ mở chi tiết, không gọi AI
+            div.addEventListener('click', (e) => {
+                if (e.target.closest('.btn-reply-hover')) return; // nút tự xử lý
+                selectEmail(div, email.id);
+            });
+            // Click nút Tạo phản hồi → mở detail + gọi AI
+            div.querySelector('.btn-reply-hover').addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectEmail(div, email.id);
+                runAIOnCurrentEmail();
+            });
+            container.appendChild(div);
+        });
+        updateBadges(counts);
+        if (selectedEmailId) {
+            const prev = container.querySelector(`[data-email-id="${selectedEmailId}"]`);
+            if (prev) prev.classList.add('active');
+        }
+    }).catch(err => {
+        container.innerHTML = `<div class="placeholder"><i class="fa-solid fa-triangle-exclamation" style="color:var(--red)"></i><p>Lỗi kết nối: ${err.message}</p></div>`;
+    });
+}
+
+function makeTag(val, type) {
+    const v = (val||'unknown').toLowerCase();
+    let cls;
+    if (type==='prio') cls = v==='urgent'?'tag-urgent':v==='high'?'tag-high':v==='medium'?'tag-medium':v==='low'?'tag-low':'tag-unknown';
+    else {
+        const cats = {'work':1,'personal':1,'finance':1,'spam':1,'support':1,'update':1};
+        cls = cats[v] ? `tag-${v}` : 'tag-unknown';
+    }
+    return `<span class="tag ${cls}">${esc(val)}</span>`;
+}
+
+function updateBadges(c) {
+    const s=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+    s('bWork',c.work); s('bPersonal',c.personal); s('bFinance',c.finance);
+    s('bUpdate',c.update); s('bSupport',c.support); s('bSpam',c.spam);
+    s('bUrgent',c.urgent); s('bHigh',c.high); s('bMedium',c.medium); s('bLow',c.low);
+}
+
+// ═══════════════════════════════
+//  SELECT EMAIL → Chỉ mở chi tiết (không gọi AI)
+// ═══════════════════════════════
+function selectEmail(element, emailId) {
+    if (!ensureAccount()) return;
+    selectedEmailId = emailId;
+    if (activeEmailEl) activeEmailEl.classList.remove('active');
+    activeEmailEl = element;
+    element.classList.add('active');
+
+    // Show right panel
+    document.getElementById('rightEmpty').classList.add('hidden');
+    const rc = document.getElementById('rightContent');
+    rc.classList.remove('hidden');
+    rc.style.display = 'flex';
+
+    // Reset AI area – hiển thị trạng thái chờ người dùng nhấn nút
+    const waitEl = document.getElementById('aiWaitState');
+    waitEl.classList.remove('hidden');
+    waitEl.innerHTML = `
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <p>Nhấn nút <strong style="color:var(--indigo)">Tạo phản hồi</strong> trên email<br>để AI soạn thư phản hồi.</p>
+        <button onclick="runAIOnCurrentEmail()" style="
+            margin-top:6px;
+            background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));
+            color:#fff;border:none;border-radius:var(--r-md);
+            padding:7px 18px;font-size:12px;font-weight:700;
+            cursor:pointer;font-family:inherit;
+            display:flex;align-items:center;gap:7px;
+            box-shadow:0 2px 10px rgba(99,102,241,.3);
+        ">
+            <i class="fa-solid fa-wand-magic-sparkles" style="font-size:11px"></i> Tạo phản hồi AI
+        </button>
+    `;
+    document.getElementById('aiResultArea').classList.add('hidden');
+    enableControls(false);
+
+    // Load email detail
+    axios.get(`${BASE_URL}/email-detail/${currentAccountId}/${emailId}`)
+        .then(res => renderEmailDetail(res.data))
+        .catch(() => showToast('❌ Không thể tải chi tiết email.', 'error'));
+    // KHÔNG gọi runAIOnCurrentEmail() tự động
+}
+
+function renderEmailDetail(email) {
+    document.getElementById('detailSubject').textContent = email.subject;
+
+    // Parse sender: "Nguyễn Văn A <email@domain.com>"
+    const senderRaw = email.sender || '';
+    const matchEmail = senderRaw.match(/<(.+?)>/);
+    const matchName  = senderRaw.match(/^(.+?)\s*</);
+    const senderEmail = matchEmail ? matchEmail[1] : senderRaw;
+    const senderName  = matchName  ? matchName[1].trim() : senderRaw.split('@')[0];
+
+    document.getElementById('senderName').textContent    = senderName;
+    document.getElementById('senderEmailAddr').textContent = senderEmail;
+    document.getElementById('senderAvatar').textContent  = (senderName[0]||'?').toUpperCase();
+
+    // Date
+    document.getElementById('detailTime').textContent = email.created_at
+        ? formatDate(email.created_at) : '—';
+
+    // Priority badge
+    const prio = (email.priority||'unknown').toLowerCase();
+    const pb = document.getElementById('detailPrioBadge');
+    pb.textContent = email.priority || 'Unknown';
+    pb.className = 'prio-badge prio-' + (
+        prio==='urgent'?'urgent':prio==='high'?'high':prio==='medium'?'medium':prio==='low'?'low':'unknown'
+    );
+
+    // Body
+    document.getElementById('detailBody').textContent = email.body || email.snippet || '(Nội dung trống)';
+}
+
+function formatDate(isoStr) {
+    if (!isoStr) return '—';
+    const d = new Date(isoStr);
+    const now = new Date();
+    const isToday = d.toDateString() === now.toDateString();
+    const timeStr = d.toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+    if (isToday) return `Hôm nay, ${timeStr}`;
+    return d.toLocaleDateString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric'}) + ', ' + timeStr;
+}
+
+// ═══════════════════════════════
+//  RUN AI
+// ═══════════════════════════════
+function runAIOnCurrentEmail() {
+    if (!selectedEmailId || !ensureAccount()) return;
+    const waitEl = document.getElementById('aiWaitState');
+    waitEl.classList.remove('hidden');
+    waitEl.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:28px;color:var(--indigo)"></i>
+        <p>AI đang phân tích email...<br><small style="color:#94a3b8">Đang kích hoạt RAG & soạn thư</small></p>
+    `;
+    document.getElementById('aiResultArea').classList.add('hidden');
+    showLoading(true, 'AI đang đọc thư và kích hoạt RAG...');
+    enableControls(false);
+
+    axios.post(`${BASE_URL}/agent/reply-selected/${currentAccountId}`, { email_id: selectedEmailId })
+    .then(res => {
+        renderAI(res.data.data);
+        enableControls(true);
+        loadEmails();
+    })
+    .catch(err => {
+        waitEl.innerHTML =
+            `<i class="fa-solid fa-circle-exclamation" style="font-size:28px;color:var(--red)"></i>
+             <p>Không thể kết nối AI. Vui lòng thử lại.<br><small style="color:#94a3b8">${err.response?.data?.message||err.message}</small></p>
+             <button onclick="runAIOnCurrentEmail()" style="margin-top:8px;background:linear-gradient(135deg,var(--indigo),var(--indigo-dk));color:#fff;border:none;border-radius:var(--r-md);padding:6px 16px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;">
+                 <i class="fa-solid fa-rotate-right"></i> Thử lại
+             </button>`;
+        showToast('❌ Lỗi AI: ' + (err.response?.data?.message||err.message), 'error');
+    })
+    .finally(() => showLoading(false));
+}
+
+function renderAI(data) {
+    document.getElementById('aiWaitState').classList.add('hidden');
+    document.getElementById('aiResultArea').classList.remove('hidden');
+
+    const catEl = document.getElementById('aiCategory');
+    catEl.textContent = data.category || '—';
+    catEl.className = 'ai-meta-val';
+
+    const prioEl = document.getElementById('aiPriority');
+    prioEl.textContent = data.priority || '—';
+    prioEl.className = 'ai-meta-val';
+    const p = (data.priority||'').toLowerCase();
+    if (p==='urgent'||p==='high') prioEl.classList.add('red');
+    else if (p==='medium') prioEl.classList.add('blue');
+    else if (p==='low') prioEl.classList.add('gray');
+
+    document.getElementById('aiThoughtPlan').textContent = data.plan || '—';
+    document.getElementById('aiDraftTextarea').value     = data.answer || '';
+    document.getElementById('docsCounter').textContent   = `RAG: ${data.total_docs_used||0}`;
+}
+
+// ═══════════════════════════════
+//  FEEDBACK
+// ═══════════════════════════════
+function submitFeedback() {
+    const fb    = document.getElementById('userFeedbackInput').value.trim();
+    const draft = document.getElementById('aiDraftTextarea').value;
+    if (!fb || !selectedEmailId) return;
+    showLoading(true, 'AI đang viết lại theo yêu cầu...');
+    axios.post(`${BASE_URL}/agent/reply-selected/${currentAccountId}`, {
+        email_id: selectedEmailId,
+        user_feedback: fb,
+        current_draft: draft
+    }).then(res => {
+        document.getElementById('aiDraftTextarea').value = res.data.data.answer || '';
+        document.getElementById('userFeedbackInput').value = '';
+        showToast('✏️ Đã cập nhật bản thảo mới.', 'success');
+    }).catch(err => {
+        showToast('❌ Lỗi sửa thư: ' + (err.response?.data?.message||err.message), 'error');
+    }).finally(() => showLoading(false));
+}
+
+// ═══════════════════════════════
+//  SEND REPLY
+// ═══════════════════════════════
+function sendReply() {
+    if (!selectedEmailId || !ensureAccount()) return;
+    const draft = document.getElementById('aiDraftTextarea').value.trim();
+    if (!draft) { showToast('⚠️ Nội dung thư nháp đang trống.', 'error'); return; }
+    if (!confirm('Xác nhận gửi thư phản hồi này?\nThư sẽ được gửi trực tiếp qua Gmail của bạn.')) return;
+    showLoading(true, 'Đang gửi thư qua Gmail API...');
+    axios.post(`${BASE_URL}/send-reply/${currentAccountId}`, {
+        email_id: selectedEmailId,
+        reply_body: draft
+    }).then(res => {
+        showToast(`📨 ${res.data.message}`, 'success');
+        const btn = document.getElementById('btnSend');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã gửi';
+    }).catch(err => {
+        showToast('❌ Gửi thất bại: ' + (err.response?.data?.message||err.message), 'error');
+    }).finally(() => showLoading(false));
+}
+
+// ═══════════════════════════════
+//  RAG SEARCH (diện rộng từ header)
+// ═══════════════════════════════
+function triggerRAGSearch() {
+    const q = document.getElementById('ragQueryInput').value.trim();
+    if (!q || !ensureAccount()) return;
+
+    selectedEmailId = null;
+    if (activeEmailEl) { activeEmailEl.classList.remove('active'); activeEmailEl=null; }
+
+    document.getElementById('rightEmpty').classList.add('hidden');
+    const rc = document.getElementById('rightContent');
+    rc.classList.remove('hidden'); rc.style.display='flex';
+
+    // Ẩn email detail, chỉ show AI
+    document.querySelector('.detail-upper').style.display = 'none';
+    document.getElementById('aiWaitState').classList.remove('hidden');
+    document.getElementById('aiResultArea').classList.add('hidden');
+    showLoading(true, 'Đang quét Vector DB...');
+
+    axios.post(`${BASE_URL}/rag/agent/${currentAccountId}`, { query: q })
+    .then(res => {
+        document.querySelector('.detail-upper').style.display = '';
+        document.getElementById('detailSubject').textContent = `🔍 Kết quả tìm kiếm: "${q}"`;
+        document.getElementById('senderName').textContent = 'RAG Search';
+        document.getElementById('senderEmailAddr').textContent = 'Tìm kiếm diện rộng';
+        document.getElementById('senderAvatar').textContent = '🔍';
+        document.getElementById('detailTime').textContent = formatDate(new Date().toISOString());
+        document.getElementById('detailPrioBadge').textContent = '';
+        document.getElementById('detailBody').textContent = `Truy vấn: ${q}`;
+        renderAI(res.data.data);
+        enableControls(false); // RAG search không cho gửi thư
+        document.getElementById('btnCopy').disabled = false;
+    })
+    .catch(err => showToast('❌ Lỗi RAG: ' + (err.response?.data?.message||err.message), 'error'))
+    .finally(() => showLoading(false));
+}
+
+// ═══════════════════════════════
+//  SYNC
+// ═══════════════════════════════
+function syncEmails() {
+    if (!ensureAccount()) return;
+    showLoading(true, 'Đang kéo email, phân loại và cập nhật Vector DB...');
+    axios.post(`${BASE_URL}/sync-emails/${currentAccountId}`)
+    .then(res => {
+        const {inserted, classified} = res.data;
+        if (inserted > 0 || classified > 0) {
+            showToast(`✅ Đã nạp ${inserted} email mới và phân loại ${classified} thư.`, 'success');
+        } else {
+            showToast('✅ Hộp thư đã được đồng bộ, không có email mới.', 'info');
+        }
+        loadEmails();
+    })
+    .catch(err => showToast('❌ Đồng bộ/Phân loại thất bại: ' + (err.response?.data?.message||err.message), 'error'))
+    .finally(() => showLoading(false));
+}
+
+// ═══════════════════════════════
+//  HELPERS
+// ═══════════════════════════════
+function ensureAccount(alert=true) {
+    if (!currentAccountId) { if(alert) showToast('⚠️ Hãy kết nối tài khoản Gmail trước.','error'); return false; }
+    return true;
+}
+
+function showLoading(on, text='Đang xử lý...') {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('aiLoadingOverlay').classList.toggle('hidden', !on);
+}
+
+function enableControls(enable) {
+    document.getElementById('userFeedbackInput').disabled = !enable;
+    document.getElementById('btnSubmitFeedback').disabled = !enable;
+    document.getElementById('btnCopy').disabled = !enable;
+    const sb = document.getElementById('btnSend');
+    sb.disabled = !enable;
+    if (enable) { sb.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Gửi Thư'; }
+}
+
+function resetRight() {
+    selectedEmailId = null; activeEmailEl = null;
+    document.getElementById('rightEmpty').classList.remove('hidden');
+    const rc = document.getElementById('rightContent');
+    rc.classList.add('hidden'); rc.style.display='none';
+    document.querySelector('.detail-upper').style.display = '';
+    enableControls(false);
+    document.getElementById('docsCounter').textContent = 'RAG: 0';
+}
+
+function copyDraft() {
+    const ta = document.getElementById('aiDraftTextarea');
+    navigator.clipboard.writeText(ta.value)
+        .then(() => showToast('📋 Đã sao chép thư nháp!', 'success'))
+        .catch(() => { ta.select(); document.execCommand('copy'); showToast('📋 Đã sao chép!','success'); });
+}
+
+function showListMsg(msg) {
+    document.getElementById('emailListContainer').innerHTML =
+        `<div class="placeholder"><i class="fa-solid fa-envelope-open"></i><p>${msg}</p></div>`;
+    document.getElementById('emailCountBadge').textContent = '0 thư';
+}
+
+function showToast(message, type='info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = message;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+}
+
+function esc(s) {
+    return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('userFeedbackInput')?.addEventListener('keypress', e => { if(e.key==='Enter') submitFeedback(); });
+document.getElementById('ragQueryInput')?.addEventListener('keypress', e => { if(e.key==='Enter') triggerRAGSearch(); });
+</script>
+</body>
+</html>
